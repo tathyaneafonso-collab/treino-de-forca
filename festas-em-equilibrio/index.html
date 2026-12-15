@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Festas em Equilíbrio · treinos</title>
+<meta name="claude:search" content="App de treinos de um desafio de 21 dias de fim de ano, no estilo de um app de academia. A pessoa escolhe a semana, o nível (1 ou 2) e se treina na academia ou em casa, abre o treino do dia (A, B, C, core ou metabólico), vê o vídeo de cada exercício, anota carga e repetições e usa o cronômetro de descanso. Topo roxo, cartões brancos e rosa, tipografia Montserrat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--brand:#4F1480;--pink:#FF0080;--amber:#FFBF00;--bg:#f6f3f9;--surface:#fff;--fg:#2b2333;--muted:#6d6278;--line:#e6dfee;--pink-ink:#c4005f;--ok:#1f7a4d;--ok-bg:#e3f4ea;--chip:#efe8f6;--font:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17111e;--surface:#221a2c;--fg:#f2edf7;--muted:#b4a8c1;--line:#3a2f47;--pink-ink:#ff5aa8;--ok:#5fd396;--ok-bg:#16382a;--chip:#2e2440;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17111e;--surface:#221a2c;--fg:#f2edf7;--muted:#b4a8c1;--line:#3a2f47;--pink-ink:#ff5aa8;--ok:#5fd396;--ok-bg:#16382a;--chip:#2e2440;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{background:var(--bg);margin:0}
+body{color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+button,input{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--brand);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .wrap{padding-block:14px 12px;display:flex;flex-direction:column;gap:10px}
+.toprow{display:flex;align-items:center;gap:10px;min-height:44px}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.brandline{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-weight:700}
+.toptitle{font-size:20px;font-weight:800;line-height:1.15}
+.weeks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wk{border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:12px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:48px;justify-content:center}
+.wk b{font-size:14px;font-weight:800}.wk span{font-size:10.5px;opacity:.85}
+.wk[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2b1a00}
+.wk .dot{width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:2px}
+</style>
+<header class="top"><div class="wrap">
+<div class="toprow"><button class="back" id="backBtn" hidden aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div><div class="brandline">energia em movimento</div><div class="toptitle" id="topTitle">festas em equilíbrio</div></div></div>
+<div class="weeks" id="weeks" role="group" aria-label="Semana"></div>
+</div></header>
+
+<style>
+main .wrap{padding-block:18px 120px;display:flex;flex-direction:column;gap:14px}
+.weeknote{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--pink-ink)}
+.weeknote p{margin:0;color:var(--muted);font-size:14px}
+.prefs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-direction:column;gap:4px}
+.seg small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.segb{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.segb button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-weight:700;font-size:13px;cursor:pointer;min-height:40px}
+.segb button[aria-pressed="true"]{background:var(--pink);color:#fff}
+.lvhelp{font-size:13px;color:var(--muted);margin:0}
+.section-h{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:6px 2px 0}
+.tcard{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;text-align:left;width:100%}
+.tletter{width:56px;height:56px;border-radius:14px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900;font-size:26px;flex:none}
+.tletter.comp{background:var(--pink)}
+.tinfo{flex:1;display:flex;flex-direction:column;gap:2px}
+.tday{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.tname{font-weight:700;font-size:16px}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:4px 9px;white-space:nowrap;flex:none;background:var(--ok-bg);color:var(--ok)}
+.steps{background:var(--surface);border:1.5px dashed var(--pink);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.steps h3{margin:0;font-size:16px}.steps p{margin:0;color:var(--muted);font-size:14px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbtn{background:var(--chip);border:0;border-radius:14px;padding:14px;font-weight:700;cursor:pointer;text-align:left;min-height:56px}
+.lbtn small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.mob{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mobitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.mobitem:first-child{border-top:0}
+.mobitem .nm{flex:1;font-weight:600;font-size:14px}.mobitem .nm small{display:block;font-weight:500;color:var(--muted)}
+.check{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;flex:none;color:transparent}
+.check[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.vid{display:inline-flex;align-items:center;gap:5px;background:var(--pink);color:#fff;text-decoration:none;font-weight:700;font-size:12px;border-radius:999px;padding:7px 11px;white-space:nowrap;min-height:32px;flex:none}
+.circ{background:color-mix(in srgb,var(--amber) 22%,var(--surface));border-radius:14px;padding:12px 14px;font-size:14px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ex.is-done{border-color:var(--ok)}
+.exhead{display:flex;gap:10px;align-items:flex-start}
+.num{width:28px;height:28px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.ex.is-done .num{background:var(--ok);color:#fff}
+.exname{flex:1;font-weight:700;font-size:16px;line-height:1.25}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--chip);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
+.stat small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.stat b{font-size:15px;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);margin:0}.note b{color:var(--fg)}
+.last{font-size:13px;background:color-mix(in srgb,var(--amber) 22%,var(--surface));border-radius:10px;padding:8px 10px}
+.log{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.field input{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:16px;font-weight:600}
+.restbtn{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:0 12px;height:46px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.donebtn{border:1.5px solid var(--ok);background:transparent;color:var(--ok);border-radius:12px;padding:10px;font-weight:700;cursor:pointer;min-height:44px}
+.ex.is-done .donebtn{background:var(--ok);color:#fff}
+.frase{font-weight:600;font-style:italic;color:var(--pink-ink);text-align:center;margin:4px 0}
+.finish{border:0;background:var(--pink);color:#fff;font-weight:800;font-size:16px;border-radius:16px;padding:16px;cursor:pointer}
+.tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.empty{color:var(--line)}
+.guide{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.guide p,.guide li{margin:0;font-size:14px}
+.guide ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.muted{color:var(--muted)}
+.foot{text-align:center;font-size:11px;color:var(--muted);padding-top:8px}
+</style>
+<main><div class="wrap" id="view"></div></main>
+
+<style>
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--brand);color:#fff;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:12px;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+.timer .wrap{display:flex;align-items:center;gap:12px}
+.timer .t{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;min-width:84px}
+.timer .lbl{flex:1;font-size:13px;opacity:.9}
+.timer button{border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;padding:10px 12px;cursor:pointer;min-height:44px}
+.timer.over{background:var(--pink)}
+</style>
+<div class="timer" id="timer" hidden><div class="wrap"><div class="t" id="timerT">0:60</div><div class="lbl" id="timerL">descanso</div><button id="plus15">+15s</button><button id="stopT">fechar</button></div></div>
+
+<script>
+{
+const PROGRAMA = {
+  nome: "festas em equilíbrio",
+  semanas: [
+    {n:1, nome:"base", datas:"15 a 21/12", inicio:"2026-12-15",
+     texto:"Aprenda os movimentos e ache a carga certa. Nível 1: termine cada série sentindo que sobrariam 2 a 3 repetições. Nível 2: sobrar 1 a 2."},
+    {n:2, nome:"semana do Natal", datas:"22 a 28/12", inicio:"2026-12-22",
+     texto:"Mesmo treino. Se a agenda apertar, tire 1 série de cada exercício: menos volume, mesmo hábito. Nos dias de festa, a meta de passos (5 mil) já vale check-in."},
+    {n:3, nome:"retomada", datas:"29/12 a 4/1", inicio:"2026-12-29",
+     texto:"Volte com todas as séries. Se a técnica estiver boa, suba a carga de 2 a 5% ou faça 1 a 2 repetições a mais do que na semana 1."}
+  ],
+  frases:[
+    "todo começo é desconfortável. o importante hoje é aparecer.",
+    "festa e treino cabem na mesma semana. feito é melhor que perfeito.",
+    "você atravessou as festas em movimento. agora é fechar com força."
+  ],
+  treinos: {
+    A:{nome:"pernas e glúteos", tipo:"força", tag:"força",
+      mob:[["Mobilidade de quadril 90/90","2 x 8 cada lado","mobilidade de quadril 90 90"],["Agachamento profundo segurado","2 x 30 s","agachamento profundo segurado mobilidade"],["Ponte de glúteo","2 x 12","ponte de glúteo execução correta"]],
+      academia:[
+        {n1:["Agachamento com halteres nos ombros (ou goblet)","10–12",90,3,"agachamento goblet com halter execução correta"], n2:["Agachamento livre com barra","6–8",120,4,"agachamento livre com barra execução correta"], aquece:true},
+        {n1:["Leg press 45°","12",90,3,"leg press 45 execução correta"], n2:["Leg press 45° (carga alta)","10",90,3,"leg press 45 execução correta"]},
+        {n1:["Cadeira flexora (descida em 3 s)","12",60,3,"cadeira flexora execução correta"], n2:["Cadeira flexora unilateral","10 cada perna",60,3,"cadeira flexora unilateral execução"]},
+        {n1:["Panturrilha sentada","15",45,3,"panturrilha sentada execução correta"], n2:["Panturrilha em pé na máquina ou smith","12",45,3,"panturrilha em pé no smith execução"]},
+        {n1:["Prancha frontal","30 s",45,3,"prancha frontal execução correta"], n2:["Prancha com toque no ombro","30–40 s",45,3,"prancha com toque no ombro execução"], semCarga:true}],
+      casa:[
+        {n1:["Agachamento livre","15",60,3,"agachamento livre peso corporal execução correta"], n2:["Agachamento com mochila e pausa de 2 s","12",60,4,"agachamento com pausa execução"]},
+        {n1:["Afundo alternado","10 cada perna",60,3,"afundo alternado execução correta"], n2:["Agachamento búlgaro no sofá","10 cada perna",60,3,"agachamento búlgaro em casa execução"]},
+        {n1:["Ponte de glúteo","15",45,3,"ponte de glúteo execução correta"], n2:["Ponte de glúteo unilateral","12 cada perna",45,3,"ponte de glúteo unilateral execução"]},
+        {n1:["Panturrilha no degrau","15",45,3,"panturrilha no degrau execução"], n2:["Panturrilha unilateral no degrau","12 cada perna",45,3,"panturrilha unilateral no degrau execução"]},
+        {n1:["Prancha frontal","30 s",45,3,"prancha frontal execução correta"], n2:["Prancha com toque no ombro","30–40 s",45,3,"prancha com toque no ombro execução"], semCarga:true}]},
+    B:{nome:"costas, peito e ombros", tipo:"força", tag:"força",
+      mob:[["Rotação torácica no chão (livro aberto)","2 x 8 cada lado","rotação torácica livro aberto mobilidade"],["Gato-vaca","2 x 8","gato vaca mobilidade"],["Deslizamento na parede (wall slide)","2 x 10","wall slide mobilidade ombro"]],
+      academia:[
+        {n1:["Puxada alta na frente","10–12",90,3,"puxada frontal execução correta"], n2:["Barra fixa (com elástico ou gráviton se precisar)","6–8",120,4,"barra fixa execução correta"], aquece:true},
+        {n1:["Supino com halteres","10–12",90,3,"supino reto com halteres execução correta"], n2:["Supino reto com barra","6–8",120,4,"supino reto com barra execução correta"]},
+        {n1:["Remada baixa na máquina","12",60,3,"remada baixa execução correta"], n2:["Remada curvada com barra","8–10",90,3,"remada curvada com barra execução correta"]},
+        {n1:["Desenvolvimento com halteres sentado","10–12",60,3,"desenvolvimento com halteres sentado execução"], n2:["Desenvolvimento em pé com barra","8–10",90,3,"desenvolvimento militar com barra em pé execução"]},
+        {n1:["Dead bug","10 cada lado",45,3,"dead bug execução correta"], n2:["Dead bug com anilha","10 cada lado",45,3,"dead bug com anilha execução"], semCarga:true}],
+      casa:[
+        {n1:["Flexão inclinada (mãos na mesa ou no sofá)","10–12",60,3,"flexão inclinada execução correta"], n2:["Flexão de braço no chão","8–12",60,4,"flexão de braço execução correta"]},
+        {n1:["Remada com mochila","12",60,3,"remada curvada com mochila em casa"], n2:["Remada unilateral com mochila pesada","10 cada lado",60,3,"remada unilateral em casa execução"]},
+        {n1:["Desenvolvimento com garrafas","12",45,3,"desenvolvimento de ombro em casa garrafa"], n2:["Flexão pike","8",60,3,"flexão pike execução correta"]},
+        {n1:["Dead bug","10 cada lado",45,3,"dead bug execução correta"], n2:["Dead bug segurando uma garrafa","10 cada lado",45,3,"dead bug com peso execução"], semCarga:true},
+        {n1:["Prancha lateral com joelho apoiado","20 s cada lado",45,3,"prancha lateral com joelho apoiado"], n2:["Prancha lateral","30 s cada lado",45,3,"prancha lateral execução correta"], semCarga:true}]},
+    C:{nome:"corpo todo", tipo:"força", tag:"força",
+      mob:[["Good morning sem carga","2 x 10","good morning sem carga execução"],["Mobilidade de tornozelo na parede","2 x 10 cada lado","mobilidade de tornozelo na parede"],["Gato-vaca","2 x 8","gato vaca mobilidade"]],
+      academia:[
+        {n1:["Terra romeno com kettlebell","10–12",90,3,"levantamento terra romeno com kettlebell execução"], n2:["Levantamento terra com barra","5–6",120,4,"levantamento terra com barra execução correta"], aquece:true},
+        {n1:["Afundo estacionário com halteres","10 cada perna",60,3,"afundo estacionário com halteres execução"], n2:["Agachamento búlgaro com halteres","8 cada perna",90,3,"agachamento búlgaro com halteres execução"]},
+        {n1:["Remada unilateral com halter","12 cada lado",60,3,"remada unilateral com halter execução correta"], n2:["Remada unilateral pesada","8–10 cada lado",60,3,"remada unilateral com halter execução correta"]},
+        {n1:["Panturrilha em pé","15",45,3,"panturrilha em pé execução"], n2:["Panturrilha unilateral com halter","12 cada perna",45,3,"panturrilha unilateral com halter execução"]},
+        {n1:["Prancha frontal","30 s",45,3,"prancha frontal execução correta"], n2:["Caminhada do fazendeiro","30 s",60,3,"farmer walk caminhada do fazendeiro execução"], semCarga:true}],
+      casa:[
+        {n1:["Terra romeno com mochila","12",60,3,"terra romeno com mochila em casa"], n2:["Terra romeno unilateral com mochila","10 cada perna",60,4,"terra romeno unilateral execução"]},
+        {n1:["Afundo para trás","10 cada perna",60,3,"afundo para trás recuo execução"], n2:["Afundo para trás com mochila","10 cada perna",60,3,"recuo com peso execução"]},
+        {n1:["Remada com mochila","12",60,3,"remada curvada com mochila em casa"], n2:["Remada unilateral com mochila pesada","10 cada lado",60,3,"remada unilateral em casa execução"]},
+        {n1:["Flexão inclinada","10–12",60,3,"flexão inclinada execução correta"], n2:["Flexão de braço no chão","8–12",60,3,"flexão de braço execução correta"]},
+        {n1:["Prancha frontal","30 s",45,3,"prancha frontal execução correta"], n2:["Prancha com toque no ombro","30–40 s",45,3,"prancha com toque no ombro execução"], semCarga:true}]},
+    D:{nome:"core", tipo:"core", tag:"complementar · 15 min",
+      mob:[["Gato-vaca","2 x 8","gato vaca mobilidade"],["Respiração diafragmática deitado","1 min","respiração diafragmática deitado"]],
+      academia:[
+        {n1:["Prancha frontal","30 s",30,3,"prancha frontal execução correta"], n2:["Prancha com toque no ombro","40 s",30,3,"prancha com toque no ombro execução"], semCarga:true},
+        {n1:["Dead bug","10 cada lado",30,3,"dead bug execução correta"], n2:["Dead bug com anilha","10 cada lado",30,3,"dead bug com anilha execução"], semCarga:true},
+        {n1:["Pallof press na polia","10 cada lado",30,3,"pallof press execução correta"], n2:["Pallof press com 3 s parado","12 cada lado",30,3,"pallof press isometria execução"]},
+        {n1:["Prancha lateral com joelho apoiado","20 s cada lado",30,3,"prancha lateral com joelho apoiado"], n2:["Prancha lateral","30 s cada lado",30,3,"prancha lateral execução correta"], semCarga:true},
+        {n1:["Abdominal infra (crunch reverso)","12",30,3,"crunch reverso execução correta"], n2:["Rolinho de abdômen ajoelhado (ab wheel)","8",45,3,"ab wheel ajoelhado execução correta"], semCarga:true}],
+      casa:[
+        {n1:["Prancha frontal","30 s",30,3,"prancha frontal execução correta"], n2:["Prancha com toque no ombro","40 s",30,3,"prancha com toque no ombro execução"], semCarga:true},
+        {n1:["Dead bug","10 cada lado",30,3,"dead bug execução correta"], n2:["Dead bug segurando uma garrafa","10 cada lado",30,3,"dead bug com peso execução"], semCarga:true},
+        {n1:["Bird dog (perdigueiro)","8 cada lado",30,3,"bird dog execução correta"], n2:["Bird dog com 3 s parado","10 cada lado",30,3,"bird dog execução correta"], semCarga:true},
+        {n1:["Prancha lateral com joelho apoiado","20 s cada lado",30,3,"prancha lateral com joelho apoiado"], n2:["Prancha lateral","30 s cada lado",30,3,"prancha lateral execução correta"], semCarga:true},
+        {n1:["Abdominal infra (crunch reverso)","12",30,3,"crunch reverso execução correta"], n2:["Elevação de pernas estendidas","10",30,3,"elevação de pernas deitado execução"], semCarga:true}]},
+    E:{nome:"metabólico", tipo:"metab", tag:"complementar · 20 min",
+      circuito:{n1:"Circuito: 30 s de exercício e 30 s de descanso, passando pelos 5 exercícios. 3 voltas, com 1 min de pausa entre elas (cerca de 17 min).",
+                n2:"Circuito: 40 s de exercício e 20 s de descanso, passando pelos 5 exercícios. 4 voltas, com 1 min de pausa entre elas (cerca de 23 min)."},
+      mob:[["Polichinelo leve","1 min","polichinelo execução"],["Agachamento com alcance acima da cabeça","2 x 10","agachamento com braços acima mobilidade"]],
+      academia:[
+        {n1:["Bike ergométrica (ritmo forte)","30 s",30,3,"bike ergométrica"], n2:["Kettlebell swing","40 s",20,4,"kettlebell swing execução correta"], semCarga:true},
+        {n1:["Agachamento goblet leve","30 s",30,3,"agachamento goblet com halter execução correta"], n2:["Thruster com halteres","40 s",20,4,"thruster com halteres execução"], semCarga:true},
+        {n1:["Remo ergômetro (ou remada com elástico)","30 s",30,3,"remo ergômetro técnica"], n2:["Remo ergômetro forte","40 s",20,4,"remo ergômetro técnica"], semCarga:true},
+        {n1:["Subida no banco (step-up)","30 s",30,3,"step up no banco execução"], n2:["Burpee","40 s",20,4,"burpee execução correta"], semCarga:true},
+        {n1:["Polichinelo sem impacto","30 s",30,3,"polichinelo sem impacto"], n2:["Escalador (mountain climber)","40 s",20,4,"mountain climber execução correta"], semCarga:true}],
+      casa:[
+        {n1:["Marcha no lugar com joelho alto","30 s",30,3,"marcha estacionária joelho alto"], n2:["Polichinelo","40 s",20,4,"polichinelo execução"], semCarga:true},
+        {n1:["Agachamento livre","30 s",30,3,"agachamento livre peso corporal execução correta"], n2:["Agachamento com salto","40 s",20,4,"agachamento com salto execução"], semCarga:true},
+        {n1:["Flexão inclinada","30 s",30,3,"flexão inclinada execução correta"], n2:["Burpee","40 s",20,4,"burpee execução correta"], semCarga:true},
+        {n1:["Afundo alternado","30 s",30,3,"afundo alternado execução correta"], n2:["Afundo alternado rápido","40 s",20,4,"afundo alternado execução correta"], semCarga:true},
+        {n1:["Polichinelo sem impacto","30 s",30,3,"polichinelo sem impacto"], n2:["Escalador (mountain climber)","40 s",20,4,"mountain climber execução correta"], semCarga:true}]}
+  }
+};
+
+const KEY="fe-2026-v2";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const get=k=>S[k];
+const set=(k,v)=>{if(v===""||v==null||v===false)delete S[k];else S[k]=v;save()};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const ACESSOS=["a49726ef081b73f0acb38ee1f944d505c180c8349b4c1a9933c7f36e0210bdad","d92c7ed219fdccaa80f4c8434da150e55c79a363d9980718a0be03c795c0b178","96d305c55670083ca7317b80034e44762dbb956601ed86b9c403f1ea74184f2b","4c6baef156b70a7f4e69cffdbb08bb25bb58722a246c18ca51ba3b996985b852","f9e10c3628dfb2ecd550602c4d49d6ceeab696a1997d2de68a42d93663e7626c","1bf99d706cf41195bb7536197aa5521dbcf3d86276bbcfff47996f1517252841","aaf0599693f809e3fbc29e0331f797c6c2c86817abef58547ba02e9215be2252","424110d41992cb6fbb9425589fc2c115dc40e04429ae70df2991269793635629","b4d28f3c3e2957376ebaf459abaa3f1824d460a827a36e62316be0805b37000b","0dea28991824a512fbb4455df3db3d4a6062740276b3e10714618d208b9aa308","f4b1607849ca7ef8b75b064b5373cdd6759ba040e69e16e027928b159f841918","8f06e774b89172e1681ef49944301aa8e25a4ca310896c35716398598b6e934e","5954b83cb18685b7d9c1e2dbbc67267bba1695d8e1c45acd9265543bf0c26036","f914d22f256588daea1046fc9bd2cb341eac2d20b507c63a0721dd1bd51e67b4","1465dd642fff2a562a279028d0ce8026a796f5ded3b638649eac7f770f5f0f58","62b2d2c97faedbc94fe5bfb3559d846542dbfe0124a27ef5ae55463c116a2add","5b203d37a96e2190874392a0ad563ceade89602d25380eec26c5ee6b9eb0d240","92a56cdcb3eb5f7f040d3e22a5210ee4e45a8a1ab54591b587ccb1d2f5da2040","df99d9fdcf706ec5eb0280c3b2f3530a5d05575b5c3b06b1641fb057b71b5352","9f32234ef678e7cd10f7db2015e23387df314766e09baeec763fe96b3c0f5b6f","e9ce0a4af031a549a402356c595a1a7e661161e718def09d53f7b3bf32e4ae47"];
+const norm=e=>String(e||"").trim().toLowerCase();
+async function hash(e){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(norm(e)));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+let liberada=false,loginErro="";
+function loginView(){return `<form class="weeknote login" id="loginForm" novalidate>
+ <span class="eyebrow">acesso do desafio</span>
+ <h2 style="margin:0;font-size:22px;line-height:1.2">Entre com o e-mail que você usou na inscrição</h2>
+ <div class="field"><label for="loginEmail">seu e-mail</label><input id="loginEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="voce@email.com" value="${esc(get("tentativa")||"")}" required></div>
+ ${loginErro?`<p class="err" role="alert" style="margin:0;color:#c0005a;font-weight:600;font-size:14px">${esc(loginErro)}</p>`:""}
+ <button class="finish" type="submit">Entrar</button>
+ <p class="muted" style="font-size:12px;margin:0">Você só precisa fazer isso uma vez neste celular.</p></form>`}
+document.getElementById("view").addEventListener("submit",async e=>{
+ if(e.target.id!=="loginForm")return;e.preventDefault();
+ const email=norm(document.getElementById("loginEmail").value);set("tentativa",email);
+ if(!email||!email.includes("@")){loginErro="Digite um e-mail válido.";return render()}
+ let ok=false;try{ok=ACESSOS.includes(await hash(email))}catch(err){ok=false}
+ if(ok){set("email",email);set("tentativa","");liberada=true;loginErro="";render();window.scrollTo(0,0)}
+ else{loginErro="Esse e-mail não está na lista do desafio. Confira se é o mesmo da inscrição ou chame a Tathy no grupo do WhatsApp.";render()}});
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const play='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+const tick='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const LETRAS=["A","B","C","D","E"];
+function semanaAtual(){const h=new Date();let n=1;PROGRAMA.semanas.forEach(s=>{if(h>=new Date(s.inicio+"T00:00:00"))n=s.n});return n}
+let week=get("week")||semanaAtual(), lv=get("lv")||"n1", pl=get("pl")||"academia";
+let view="home",treino=null;
+const lista=t=>PROGRAMA.treinos[t][pl];
+const ck=(t,i)=>`${week}|${t}|${pl}|${lv}|${i}`;
+const doneN=t=>lista(t).filter((_,i)=>get("d|"+ck(t,i))).length;
+
+function renderWeeks(){const a=semanaAtual();
+ document.getElementById("weeks").innerHTML=PROGRAMA.semanas.map(s=>`<button class="wk" aria-pressed="${s.n===week}" data-w="${s.n}"><b>semana ${s.n}</b><span>${esc(s.datas)}</span>${s.n===a?'<i class="dot" title="semana atual"></i>':''}</button>`).join("")}
+document.getElementById("weeks").addEventListener("click",e=>{const b=e.target.closest(".wk");if(!b)return;week=+b.dataset.w;set("week",week);render()});
+
+function prefs(){
+ return `<div class="prefs"><div class="seg"><small>meu nível</small><div class="segb"><button data-lv="n1" aria-pressed="${lv==="n1"}">nível 1</button><button data-lv="n2" aria-pressed="${lv==="n2"}">nível 2</button></div></div>
+ <div class="seg"><small>onde vou treinar</small><div class="segb"><button data-pl="academia" aria-pressed="${pl==="academia"}">academia</button><button data-pl="casa" aria-pressed="${pl==="casa"}">casa</button></div></div></div>
+ <p class="lvhelp">${lv==="n1"?"<b>nível 1:</b> começando ou voltando, ou sem segurança com barra. halteres, kettlebell e máquinas, 3 séries.":"<b>nível 2:</b> treina há mais de 6 meses e domina agachamento e terra. exercícios com barra e 4 séries nos principais."} na dúvida, comece no nível 1.</p>`}
+
+function home(){
+ const s=PROGRAMA.semanas[week-1];
+ let h=`<section class="weeknote"><span class="eyebrow">semana ${s.n} · ${esc(s.nome)}</span><p>${esc(s.texto)}</p></section>`+prefs();
+ h+=`<h2 class="section-h">treinos de força · 3 por semana</h2>`;
+ for(const t of LETRAS){const T=PROGRAMA.treinos[t],fin=get(`f|${week}|${t}`),comp=T.tipo!=="força";
+  if(t==="D")h+=`<h2 class="section-h">complementares · 1 a 2 vezes por semana</h2>`;
+  h+=`<button class="tcard" data-t="${t}"><span class="tletter ${comp?"comp":""}">${t}</span><span class="tinfo"><span class="tday">${esc(T.tag)}</span><span class="tname">treino ${t} · ${esc(T.nome)}</span></span>${fin?'<span class="pill">feito</span>':""}</button>`}
+ h+=`<section class="steps"><span class="eyebrow">todo dia · check-in</span><h3>meta de passos</h3><p>7 mil passos por dia (5 mil na semana do Natal). Bateu a meta? Print do app de passos no Gym Rats já vale o check-in do dia.</p></section>`;
+ h+=`<div class="links"><button class="lbtn" data-go="cargas">minhas cargas<small>o que você anotou</small></button><button class="lbtn" data-go="guia">guia do desafio<small>regras, carga, e se…</small></button></div>`;
+ h+=`<p class="foot">Tathy Afonso · CREF 013004-G/GO · Consulte um médico antes de começar.</p>`;
+ return h}
+
+function treinoView(t){
+ const T=PROGRAMA.treinos[t],s=PROGRAMA.semanas[week-1];
+ let h=`<section class="weeknote"><span class="eyebrow">semana ${s.n} · ${lv==="n1"?"nível 1":"nível 2"} · ${pl}</span><p>${esc(s.texto)}</p></section>`;
+ h+=`<h2 class="section-h">1 · mobilidade inicial (5 min)</h2><div class="mob">`;
+ T.mob.forEach((m,i)=>{const k=`m|${week}|${t}|${i}`;h+=`<div class="mobitem"><button class="check" data-k="${k}" aria-pressed="${!!get(k)}" aria-label="marcar ${esc(m[0])}">${tick}</button><span class="nm">${esc(m[0])}<small>${esc(m[1])}</small></span><a class="vid" href="${esc(yt(m[2]))}" target="_blank" rel="noopener">${play} como faz</a></div>`});
+ h+=`</div><h2 class="section-h">2 · treino</h2>`;
+ if(T.circuito)h+=`<p class="circ">${esc(T.circuito[lv])}</p>`;
+ lista(t).forEach((x,i)=>{const e=x[lv],key=ck(t,i),done=get("d|"+key);
+  const prev=week>1?[get(`k|${week-1}|${t}|${pl}|${lv}|${i}`),get(`r|${week-1}|${t}|${pl}|${lv}|${i}`)]:null;
+  const met=T.tipo==="metab";
+  h+=`<article class="ex ${done?"is-done":""}"><div class="exhead"><span class="num">${i+1}</span><span class="exname">${esc(e[0])}</span><a class="vid" href="${esc(yt(e[4]))}" target="_blank" rel="noopener">${play} como faz</a></div>
+  <div class="stats">${met?`<span class="stat"><small>trabalho</small><b>${esc(e[1])}</b></span><span class="stat"><small>descanso</small><b>${e[2]} s</b></span><span class="stat"><small>voltas</small><b>${e[3]}</b></span>`:`<span class="stat"><small>séries x reps</small><b>${e[3]} x ${esc(e[1])}</b></span><span class="stat"><small>descanso</small><b>${e[2]} s</b></span>`}</div>
+  ${x.aquece&&lv==="n2"?`<p class="note"><b>antes:</b> 2 séries de aproximação leves (10 e depois 5 repetições).</p>`:x.aquece?`<p class="note"><b>antes:</b> 1 série leve de 10 pra aquecer.</p>`:""}
+  ${prev&&(prev[0]||prev[1])?`<div class="last">semana ${week-1}: <b>${esc(prev[0]||"–")}${prev[0]&&!x.semCarga?" kg":""}</b> · ${esc(prev[1]||"–")}</div>`:""}
+  ${met?"":`<div class="log"><div class="field"><label for="k-${i}">${x.semCarga?"tempo/obs.":"carga (kg)"}</label><input id="k-${i}" inputmode="${x.semCarga?"text":"decimal"}" data-k="k|${key}" value="${esc(get("k|"+key))}" placeholder="${x.semCarga?"–":"0"}"></div>
+  <div class="field"><label for="r-${i}">reps (última)</label><input id="r-${i}" inputmode="numeric" data-k="r|${key}" value="${esc(get("r|"+key))}" placeholder="0"></div>
+  <button class="restbtn" data-rest="${e[2]}" data-name="${esc(e[0])}">descanso ${e[2]}s</button></div>`}
+  <button class="donebtn" data-done="d|${key}">${done?"✓ feito":"marcar como feito"}</button></article>`});
+ if(T.tipo==="metab")h+=`<button class="restbtn" style="height:52px" data-rest="${lv==="n1"?30:40}" data-name="trabalho">cronômetro: ${lv==="n1"?30:40} s de trabalho</button>`;
+ const fin=get(`f|${week}|${t}`);
+ h+=`<p class="frase">${esc(PROGRAMA.frases[week-1])}</p><button class="finish" id="finish" data-t="${t}">${fin?"treino concluído ✓ · posta no Gym Rats":`concluir treino ${t}`}</button>`;
+ return h}
+
+function cargas(){
+ let h=`<section class="weeknote"><span class="eyebrow">minhas cargas</span><p>Carga e repetições da última série, semana a semana, no nível e no local que estão selecionados. Fica salvo neste celular.</p></section>`;
+ for(const t of ["A","B","C"]){h+=`<h2 class="section-h">treino ${t} · ${lv==="n1"?"nível 1":"nível 2"} · ${pl}</h2><div class="tablebox"><table><thead><tr><th>exercício</th>${PROGRAMA.semanas.map(s=>`<th>S${s.n}</th>`).join("")}</tr></thead><tbody>`;
+  lista(t).forEach((x,i)=>{h+=`<tr><td>${esc(x[lv][0])}</td>`+PROGRAMA.semanas.map(s=>{const k=get(`k|${s.n}|${t}|${pl}|${lv}|${i}`),r=get(`r|${s.n}|${t}|${pl}|${lv}|${i}`);return k||r?`<td>${esc(k||"–")}${k&&!x.semCarga?" kg":""}<br><span class="muted">${esc(r||"–")} reps</span></td>`:`<td class="empty">·</td>`}).join("")+`</tr>`});
+  h+=`</tbody></table></div>`}
+ return h}
+
+function guia(){return `
+<section class="guide"><span class="eyebrow">sua semana ideal</span><ul>
+<li><b>3 treinos de força:</b> A, B e C, com pelo menos 1 dia entre eles. Ex.: segunda A, quarta B, sexta C.</li>
+<li><b>1 a 2 complementares:</b> D (core, 15 min) e E (metabólico, 20 min) nos dias entre a força. O D também pode vir no fim de um treino de força.</li>
+<li><b>todo dia:</b> meta de passos (7 mil; 5 mil na semana do Natal).</li>
+<li><b>1 dia de descanso de verdade</b> por semana, só com os passos.</li></ul></section>
+<section class="guide"><span class="eyebrow">check-in e time dos 21</span><ul>
+<li>Todo dia, poste um check-in no Gym Rats, no mesmo dia, com foto ou print.</li>
+<li>Vale: treino A, B, C, D ou E; 15 min de qualquer movimento; ou o print da meta de passos.</li>
+<li>Cada dia ativo vale 1 ponto. Quem fizer check-in nos 21 dias entra no <b>time dos 21</b> e concorre ao sorteio de brindes no dia 4/1.</li></ul></section>
+<section class="guide"><span class="eyebrow">qual o meu nível</span><ul>
+<li><b>nível 1:</b> começando, voltando ou sem segurança com barra. Termine cada série com 2 a 3 repetições sobrando.</li>
+<li><b>nível 2:</b> treina há mais de 6 meses e domina agachamento e terra. Termine com 1 a 2 sobrando.</li>
+<li>Terminou tudo com folga e boa técnica no nível 1? Passe para o nível 2 na semana seguinte.</li></ul></section>
+<section class="guide"><span class="eyebrow">como usar o app</span><ul>
+<li>Escolha a semana no topo, seu nível e onde vai treinar. Depois toque no treino do dia.</li>
+<li>Faça a mobilidade e siga os exercícios na ordem. Toque em <b>como faz</b> para ver a execução.</li>
+<li>Anote a carga e as repetições da última série. Na semana seguinte, o app mostra o que você fez.</li>
+<li>Use o botão <b>descanso</b> para cronometrar o intervalo.</li></ul>
+<p class="muted">Deixe o app na tela inicial: no iPhone, abra no Safari, toque em compartilhar e em "Adicionar à Tela de Início". No Android, menu do Chrome e "Adicionar à tela inicial".</p></section>
+<section class="guide"><span class="eyebrow">e se…</span><ul>
+<li><b>faltei um treino:</b> não dobra. Faz o próximo e segue a semana.</li>
+<li><b>dormi mal ou tô cansado:</b> repita a carga da semana anterior. Constância vale mais que um treino perfeito.</li>
+<li><b>a academia não tem o aparelho:</b> pergunte no grupo que a gente passa uma troca.</li>
+<li><b>doeu:</b> desconforto muscular é normal. Dor forte ou em pontada na articulação, tontura, falta de ar fora do normal ou dor no peito: pare e procure orientação.</li></ul></section>
+<p class="foot">Tathy Afonso · CREF 013004-G/GO · Consulte um médico antes de começar qualquer atividade física.</p>`}
+
+function render(){
+ if(!liberada){document.getElementById("topTitle").textContent="festas em equilíbrio";document.getElementById("backBtn").hidden=true;document.getElementById("weeks").hidden=true;document.getElementById("view").innerHTML=loginView();return}
+ renderWeeks();
+ const titles={home:"festas em equilíbrio",cargas:"minhas cargas",guia:"guia do desafio"};
+ document.getElementById("topTitle").textContent=view==="treino"?`treino ${treino} · ${PROGRAMA.treinos[treino].nome}`:titles[view];
+ document.getElementById("backBtn").hidden=view==="home";
+ document.getElementById("weeks").hidden=view==="guia";
+ const v=document.getElementById("view");
+ v.innerHTML=view==="home"?home():view==="treino"?treinoView(treino):view==="cargas"?cargas():guia()}
+function go(v,t){view=v;treino=t||null;render();window.scrollTo(0,0);if(v==="treino")wake()}
+document.getElementById("backBtn").addEventListener("click",()=>go("home"));
+document.getElementById("view").addEventListener("click",e=>{
+ const tc=e.target.closest(".tcard");if(tc)return go("treino",tc.dataset.t);
+ const lb=e.target.closest("[data-go]");if(lb)return go(lb.dataset.go);
+ const l=e.target.closest("[data-lv]");if(l){lv=l.dataset.lv;set("lv",lv);return render()}
+ const p=e.target.closest("[data-pl]");if(p){pl=p.dataset.pl;set("pl",pl);return render()}
+ const c=e.target.closest(".check");if(c){const on=c.getAttribute("aria-pressed")!=="true";set(c.dataset.k,on);c.setAttribute("aria-pressed",on);return}
+ const db=e.target.closest("[data-done]");if(db){const k=db.dataset.done;set(k,!get(k));const y=window.scrollY;render();window.scrollTo(0,y);return}
+ const rb=e.target.closest("[data-rest]");if(rb)return startTimer(+rb.dataset.rest,rb.dataset.name);
+ const fb=e.target.closest("#finish");if(fb){const t=fb.dataset.t;set(`f|${week}|${t}`,!get(`f|${week}|${t}`));go("home")}
+});
+document.getElementById("view").addEventListener("input",e=>{if(e.target.dataset.k)set(e.target.dataset.k,e.target.value.trim())});
+let left=0,iv=null;
+const tm=document.getElementById("timer"),tT=document.getElementById("timerT"),tL=document.getElementById("timerL");
+const fmt=s=>{const a=Math.abs(s);return (s<0?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0")};
+function paint(){tT.textContent=fmt(left);tm.classList.toggle("over",left<=0);tL.textContent=left>0?"descanso · "+tL.dataset.n:"bora pra próxima!"}
+function startTimer(s,n){clearInterval(iv);left=s;tL.dataset.n=n;tm.hidden=false;paint();iv=setInterval(()=>{left--;if(left===0){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}paint();if(left<-120)stopTimer()},1000)}
+function stopTimer(){clearInterval(iv);tm.hidden=true}
+document.getElementById("plus15").addEventListener("click",()=>{left+=15;paint()});
+document.getElementById("stopT").addEventListener("click",stopTimer);
+let lock=null;
+async function wake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(view==="treino"&&document.visibilityState==="visible")wake()});
+(async()=>{const em=get("email");if(em){try{liberada=ACESSOS.includes(await hash(em))}catch(e){liberada=false}if(!liberada)set("email","")}render()})();
+}
+</script>
+</body></html>
